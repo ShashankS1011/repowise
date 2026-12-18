@@ -107,3 +107,42 @@ module.exports = { run };
     vis = _symbols(src, path="src/mod.js")
     assert vis["run"] == "public"
     assert vis["internal"] == "public"
+
+
+def test_module_augmentation_members_are_not_public_exports() -> None:
+    # ``declare module "pkg" { ... }`` merges into the package's own types:
+    # the inner ``export`` is not an export of this file, so the symbol must
+    # not read as a public export with "no importers".
+    src = """
+declare module "@formkit/inputs" {
+  export interface FormKitInputProps {
+    userSelect: { type: "userSelect"; value?: string };
+  }
+}
+export interface PublicInterface { x: number }
+"""
+    vis = _symbols(src)
+    assert vis["FormKitInputProps"] != "public"
+    assert vis["PublicInterface"] == "public"
+
+
+def test_identifier_named_namespace_members_unchanged() -> None:
+    # Only string-named ``module`` blocks are augmentations; an identifier-
+    # named ``namespace``/``module`` keeps its existing treatment.
+    src = """
+export namespace NS { export interface Inner {} }
+declare module Legacy { export interface Named { y: number } }
+"""
+    vis = _symbols(src)
+    assert vis["Inner"] == "public"
+    assert vis["Named"] == "public"
+
+
+def test_declare_global_stays_silent() -> None:
+    src = """
+declare global {
+  interface Window { x: number }
+}
+"""
+    vis = _symbols(src)
+    assert vis["Window"] != "public"

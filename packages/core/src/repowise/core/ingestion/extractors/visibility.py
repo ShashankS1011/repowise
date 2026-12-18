@@ -268,6 +268,21 @@ def ts_export_aliases(src: str) -> dict[str, str]:
     return {exported: local for exported, local in aliases.items() if local}
 
 
+def _is_ts_module_augmentation(node: Node) -> bool:
+    """Whether *node* is a ``module`` block named by a string literal.
+
+    ``declare module "pkg" { ... }`` augments the augmented package's own
+    types: its declarations merge into that package, so an ``export`` inside
+    it is not an export of this file (and "no importers" says nothing about
+    it). A ``module``/``namespace`` named by an identifier is an ordinary
+    namespace, whose members keep their existing treatment.
+    """
+    if node.type != "module":
+        return False
+    name = node.child_by_field_name("name")
+    return name is not None and name.type == "string"
+
+
 def refine_ts_visibility(
     def_node: Node, current_visibility: str, name: str, deferred_exports: frozenset[str] | None
 ) -> str:
@@ -286,6 +301,15 @@ def refine_ts_visibility(
         return current_visibility
     if deferred_exports is None:
         return current_visibility
+    # A module augmentation merges into the augmented package, so an
+    # ``export`` under it never makes the symbol an export of this file —
+    # and that ``export_statement`` sits *inside* the ``module`` node, so
+    # the scan has to look past it before the walk can return ``public``.
+    node = def_node.parent
+    while node is not None:
+        if _is_ts_module_augmentation(node):
+            return "private"
+        node = node.parent
     node = def_node.parent
     while node is not None:
         if node.type == "export_statement":
