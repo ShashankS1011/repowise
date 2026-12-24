@@ -62,7 +62,9 @@ CONTRACTS_FILENAME = "contracts.json"
 # base, and Prisma, TypeORM, Sequelize, Drizzle and Knex tables.
 # Version 13 adds Angular HttpClient calls, with bases folded from environment
 # files and class fields.
-CONTRACTS_VERSION = 13
+# Version 14 reads ``INSERT OR ... INTO`` / ``INSERT IGNORE INTO`` in SQL
+# strings, so SQLite and MySQL upsert writes link to their tables.
+CONTRACTS_VERSION = 14
 
 #: ``meta["kind"]`` of a topic contract: the destination a broker call names.
 #: A queue is read by one consumer group; a topic, subject or channel fans

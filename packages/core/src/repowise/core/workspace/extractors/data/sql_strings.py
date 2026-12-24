@@ -47,7 +47,7 @@ _STRING_RE = re.compile(
 # ``SET`` companion; ``SELECT`` requires ``FROM``.
 _SQL_VERB_RE = re.compile(
     r"\bSELECT\s[\s\S]+?\sFROM\s"
-    r"|\bINSERT\s+INTO\s"
+    r"|\bINSERT\s+(?:(?:OR\s+\S+|IGNORE)\s+)?INTO\s"
     r"|\bUPDATE\s+\S+\s+SET\s"
     r"|\bDELETE\s+FROM\s"
     r"|\bMERGE\s+INTO\s",
@@ -66,7 +66,10 @@ _TABLE_TOKEN = r'([A-Za-z_"\[`][\w."\[\]`$]*)'
 _VERB_TABLE_RES: tuple[tuple[str, re.Pattern[str]], ...] = (
     ("select", re.compile(r"\bFROM\s+" + _TABLE_TOKEN, re.IGNORECASE)),
     ("join", re.compile(r"\bJOIN\s+" + _TABLE_TOKEN, re.IGNORECASE)),
-    ("insert", re.compile(r"\bINSERT\s+INTO\s+" + _TABLE_TOKEN, re.IGNORECASE)),
+    (
+        "insert",
+        re.compile(r"\bINSERT\s+(?:(?:OR\s+\S+|IGNORE)\s+)?INTO\s+" + _TABLE_TOKEN, re.IGNORECASE),
+    ),
     ("update", re.compile(r"\bUPDATE\s+" + _TABLE_TOKEN, re.IGNORECASE)),
     ("delete", re.compile(r"\bDELETE\s+FROM\s+" + _TABLE_TOKEN, re.IGNORECASE)),
 )
