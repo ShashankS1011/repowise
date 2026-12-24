@@ -314,7 +314,7 @@ class TestSqlStringConsumers:
         _write(
             tmp_path,
             "app/notes.py",
-            'doc = "insert or update into the list before the next sweep"\n',
+            'doc = "insert or update into the list (see below) before the next sweep"\n',
         )
         contracts = DataExtractor().extract(tmp_path, "api")
         assert contracts == []
